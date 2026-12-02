@@ -174,49 +174,57 @@ class Issue87(Testcase):
 		self.assertIn(Route_Design, impl1)
 
 
+
 class Issue136(Testcase):
 	"""Non-default options of 'synth_design' are reported between its command line and 'Starting synth_design'."""
 
-	_LOGFILE = Path("tests/data/Stopwatch/toplevel.vds")
-	_OPTIONS = (
-		"INFO: [Vivado_Tcl 97-135] Option shreg_min_size used for synth_design is: 5",
-		"INFO: [Vivado_Tcl 97-134] Option resource_sharing used for synth_design is: off",
-		"INFO: [Vivado_Tcl 97-131] Option fsm_extraction used for synth_design is: one_hot",
-		"INFO: [Vivado_Tcl 97-132] Option keep_equivalent_registers used for synth_design",
-		"INFO: [Vivado_Tcl 97-133] Option no_lc used for synth_design"
-	)
-
-	@classmethod
-	def _Rewrite(cls, directory: str, replacements: dict[str, list[str]]) -> Path:
-		"""Write a copy of the Stopwatch log file, each line given as a key replaced by the given lines."""
-		lines = []
-		for line in cls._LOGFILE.read_text().splitlines():
-			lines.extend(replacements.get(line, [line]))
-
-		logfile = Path(directory) / "toplevel.vds"
-		logfile.write_text("\n".join(lines) + "\n")
-		return logfile
-
-	def test_Options(self) -> None:
-		command = "Command: synth_design -top toplevel -part xc7a100tcsg324-1 -assert -incremental_mode off"
-		with TemporaryDirectory() as directory, WarningCollector():
-			processor = Document(self._Rewrite(directory, {command: [command, *self._OPTIONS]}))
+	def test_Logfile(self) -> None:
+		print()
+		logfile = Path("tests/data/Issues/136/design_1_wrapper.vds")
+		with WarningCollector() as warnings:
+			processor = Document(logfile)
 			processor.Parse()
 
-		self.assertEqual(69 + 5, len(processor.InfoMessages))
-		self.assertEqual(66 + 5, len(processor[Synth_Design].InfoMessages))
+		for warning in warnings:
+			print(f"Warning: {warning}")
+
+		self.assertEqual(151, len(processor.InfoMessages))
+		self.assertEqual(205, len(processor.WarningMessages))
+		self.assertEqual(1, len(processor.CriticalWarningMessages))
+		self.assertEqual(0, len(processor.ErrorMessages))
+
+		preamble = processor.Preamble
+		self.assertEqual(YearReleaseVersion(2026, 1), preamble.ToolVersion)
+		self.assertEqual(datetime(2026, 11, 25, 14, 22, 50), preamble.StartDateTime)
+
+		self.assertIn(Synth_Design, processor)
+		synthesis = processor[Synth_Design]
+		self.assertEqual(142, len(synthesis.InfoMessages))
+		self.assertEqual(205, len(synthesis.WarningMessages))
 
 	def test_NoStart(self) -> None:
-		"""The parser names what it expected and where."""
+		"""A synthetic log without 'Starting synth_design': the parser names what it expected and where."""
+		lines = (
+			"#-----------------------------------------------------------",
+			"# Vivado v2026.1 (64-bit)",
+			"# Start of session at: Wed Nov 25 14:22:50 2026",
+			"#-----------------------------------------------------------",
+			"Command: synth_design -top top -part xczu4cg-sfvc784-1-e",
+			"Attempting to get a license for feature 'Synthesis' and/or device 'xczu4cg'"
+		)
+
 		with TemporaryDirectory() as directory, WarningCollector():
-			processor = Document(self._Rewrite(directory, {"Starting synth_design": []}))
+			logfile = Path(directory) / "synth.vds"
+			logfile.write_text("\n".join(lines) + "\n")
+
+			processor = Document(logfile)
 			with self.assertRaises(ProcessorException) as exceptionCapture:
 				processor.Parse()
 
-		self.assertEqual("Expected 'Starting synth_design' at line 26.", str(exceptionCapture.exception))
+		self.assertEqual("Expected 'Starting synth_design' at line 6.", str(exceptionCapture.exception))
 		self.assertListEqual(
 			[
-				"Got 'Attempting to get a license for feature 'Synthesis' and/or device 'xc7a100t''.",
+				"Got 'Attempting to get a license for feature 'Synthesis' and/or device 'xczu4cg''.",
 				"Raised by Synth_Design.SectionDetector()."
 			],
 			exceptionCapture.exception.__notes__
