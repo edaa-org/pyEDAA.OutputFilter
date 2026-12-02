@@ -202,6 +202,22 @@ class Issue136(Testcase):
 		self.assertEqual(142, len(synthesis.InfoMessages))
 		self.assertEqual(205, len(synthesis.WarningMessages))
 
+		options = [
+			(message.LineNumber, message.MessageKindID, message.Message)
+			for message in synthesis.InfoMessages
+			if message.ToolName == "Vivado_Tcl" and message.ToolID == 97
+		]
+		self.assertListEqual(
+			[
+				(33, 135, "Option shreg_min_size used for synth_design is: 5"),
+				(34, 134, "Option resource_sharing used for synth_design is: off"),
+				(35, 131, "Option fsm_extraction used for synth_design is: one_hot"),
+				(36, 132, "Option keep_equivalent_registers used for synth_design"),
+				(37, 133, "Option no_lc used for synth_design")
+			],
+			options
+		)
+
 	def test_NoStart(self) -> None:
 		"""A synthetic log without 'Starting synth_design': the parser names what it expected and where."""
 		lines = (
