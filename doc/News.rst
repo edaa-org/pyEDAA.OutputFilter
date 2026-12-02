@@ -30,10 +30,15 @@ Version 0.18.0 (2026)
      are messages of the command now (#136).
    * The Vivado processors' exceptions name the expected line and its line number, and quote the line found, instead
      of having no message.
+   * ``Synth_Design.HasLatches``, ``HasBlackboxes``, ``Blackboxes`` and ``Cells`` raised :exc:`TypeError`: they indexed
+     the list of found sections with a section class. ``HasLatches`` counts every latch primitive (``LD``, ``LDCE``,
+     ``LDPE``, ...), not only ``LD`` (#114).
 
    .. rubric:: Documentation
 
    * The documentation prolog relies on pyTooling.Sphinx 1.1 for docutils' substitutions like ``|rarr|`` (#135).
+   * The warnings and critical warnings of the Vivado log parsers are documented: which parser reports which warning,
+     and that a critical warning must be collected by a :class:`~pyTooling.Warning.WarningCollector` (#112).
 
 
 Version 0.17.0 (2026)
