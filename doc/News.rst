@@ -33,6 +33,10 @@ Version 0.18.0 (2026)
    * ``Synth_Design.HasLatches``, ``HasBlackboxes``, ``Blackboxes`` and ``Cells`` raised :exc:`TypeError`: they indexed
      the list of found sections with a section class. ``HasLatches`` counts every latch primitive (``LD``, ``LDCE``,
      ``LDPE``, ...), not only ``LD`` (#114).
+   * The configuration parser (``pyEDAA.OutputFilter.CLI.Configuration``) continued after a reported problem: a tool
+     section, which isn't a dictionary, was parsed character by character or raised :exc:`TypeError`; a rule set's
+     action, which isn't a string or is unknown, returned ``None``. It returns the default action now, like for other
+     actions (#113).
 
    .. rubric:: Documentation
 
