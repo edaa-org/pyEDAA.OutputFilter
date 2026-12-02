@@ -7,6 +7,44 @@ See :gh:`pyEDAA.OutputFilter Release Pages <edaa-org/pyEDAA.OutputFilter/release
 release.
 
 
+Version 0.18.0 (2026)
+*********************
+
+.. topic:: :gh:`v0.18.0 - 03.12.2026 <edaa-org/pyEDAA.OutputFilter/releases/v0.18.0>`
+
+   .. rubric:: Breaking Changes
+
+   * ⚠️ ``pyEDAA.OutputFilter.CLI.Configuration.ConfigurationException`` is renamed to ``ConfigurationError``, without
+     alias (#105).
+
+   .. rubric:: Changes
+
+   * pyTooling 10.3 is required (#133, #138); the documentation uses sphinx_design 0.8.
+   * ⚠️ ``ConfigurationError`` derives from ``OutputFilterException`` and pyTooling's
+     :exc:`~pyTooling.Exceptions.ConfigurationError`: ``except OutputFilterException`` still catches it (#105).
+
+   .. rubric:: Bug Fixes
+
+   * A ``synth_design`` log with non-default options, like ``-fsm_extraction one_hot``, failed with an empty
+     ``ProcessorException``: Vivado reports these options as ``INFO`` messages before ``Starting synth_design``. They
+     are messages of the command now (#136).
+   * The Vivado processors' exceptions name the expected line and its line number, and quote the line found, instead
+     of having no message.
+   * ``Synth_Design.HasLatches``, ``HasBlackboxes``, ``Blackboxes`` and ``Cells`` raised :exc:`TypeError`: they indexed
+     the list of found sections with a section class. ``HasLatches`` counts every latch primitive (``LD``, ``LDCE``,
+     ``LDPE``, ...), not only ``LD`` (#114).
+   * The configuration parser (``pyEDAA.OutputFilter.CLI.Configuration``) continued after a reported problem: a tool
+     section, which isn't a dictionary, was parsed character by character or raised :exc:`TypeError`; a rule set's
+     action, which isn't a string or is unknown, returned ``None``. It returns the default action now, like for other
+     actions (#113).
+
+   .. rubric:: Documentation
+
+   * The documentation prolog relies on pyTooling.Sphinx 1.1 for docutils' substitutions like ``|rarr|`` (#135).
+   * The warnings and critical warnings of the Vivado log parsers are documented: which parser reports which warning,
+     and that a critical warning must be collected by a :class:`~pyTooling.Warning.WarningCollector` (#112).
+
+
 Version 0.17.0 (2026)
 *********************
 

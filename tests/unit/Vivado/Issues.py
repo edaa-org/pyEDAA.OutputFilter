@@ -31,13 +31,14 @@
 """Unit tests for Vivado log files reported in issues."""
 from datetime                   import datetime
 from pathlib                    import Path
+from tempfile                   import TemporaryDirectory
 
 from pyTooling.Testing          import Testcase
 from pyTooling.Versioning       import YearReleaseVersion
 from pyTooling.Warning          import WarningCollector
 
 from pyEDAA.OutputFilter.Xilinx import Document, Launch, Open_Checkpoint, Synth_Design, Opt_Design, Place_Design, \
-                                       Route_Design, PhyOpt_Design
+                                       Route_Design, PhyOpt_Design, ProcessorException
 
 if __name__ == "__main__": # pragma: no cover
 	print("ERROR: you called a testcase declaration file as an executable module.")
@@ -171,3 +172,76 @@ class Issue87(Testcase):
 		self.assertIn(Place_Design, impl1)
 		self.assertNotIn(PhyOpt_Design, impl1)
 		self.assertIn(Route_Design, impl1)
+
+
+
+class Issue136(Testcase):
+	"""Non-default options of 'synth_design' are reported between its command line and 'Starting synth_design'."""
+
+	def test_Logfile(self) -> None:
+		print()
+		logfile = Path("tests/data/Issues/136/design_1_wrapper.vds")
+		with WarningCollector() as warnings:
+			processor = Document(logfile)
+			processor.Parse()
+
+		for warning in warnings:
+			print(f"Warning: {warning}")
+
+		self.assertEqual(151, len(processor.InfoMessages))
+		self.assertEqual(205, len(processor.WarningMessages))
+		self.assertEqual(1, len(processor.CriticalWarningMessages))
+		self.assertEqual(0, len(processor.ErrorMessages))
+
+		preamble = processor.Preamble
+		self.assertEqual(YearReleaseVersion(2026, 1), preamble.ToolVersion)
+		self.assertEqual(datetime(2026, 11, 25, 14, 22, 50), preamble.StartDateTime)
+
+		self.assertIn(Synth_Design, processor)
+		synthesis = processor[Synth_Design]
+		self.assertEqual(142, len(synthesis.InfoMessages))
+		self.assertEqual(205, len(synthesis.WarningMessages))
+
+		options = [
+			(message.LineNumber, message.MessageKindID, message.Message)
+			for message in synthesis.InfoMessages
+			if message.ToolName == "Vivado_Tcl" and message.ToolID == 97
+		]
+		self.assertListEqual(
+			[
+				(33, 135, "Option shreg_min_size used for synth_design is: 5"),
+				(34, 134, "Option resource_sharing used for synth_design is: off"),
+				(35, 131, "Option fsm_extraction used for synth_design is: one_hot"),
+				(36, 132, "Option keep_equivalent_registers used for synth_design"),
+				(37, 133, "Option no_lc used for synth_design")
+			],
+			options
+		)
+
+	def test_NoStart(self) -> None:
+		"""A synthetic log without 'Starting synth_design': the parser names what it expected and where."""
+		lines = (
+			"#-----------------------------------------------------------",
+			"# Vivado v2026.1 (64-bit)",
+			"# Start of session at: Wed Nov 25 14:22:50 2026",
+			"#-----------------------------------------------------------",
+			"Command: synth_design -top top -part xczu4cg-sfvc784-1-e",
+			"Attempting to get a license for feature 'Synthesis' and/or device 'xczu4cg'"
+		)
+
+		with TemporaryDirectory() as directory, WarningCollector():
+			logfile = Path(directory) / "synth.vds"
+			logfile.write_text("\n".join(lines) + "\n")
+
+			processor = Document(logfile)
+			with self.assertRaises(ProcessorException) as exceptionCapture:
+				processor.Parse()
+
+		self.assertEqual("Expected 'Starting synth_design' at line 6.", str(exceptionCapture.exception))
+		self.assertListEqual(
+			[
+				"Got 'Attempting to get a license for feature 'Synthesis' and/or device 'xczu4cg''.",
+				"Raised by Synth_Design.SectionDetector()."
+			],
+			exceptionCapture.exception.__notes__
+		)
