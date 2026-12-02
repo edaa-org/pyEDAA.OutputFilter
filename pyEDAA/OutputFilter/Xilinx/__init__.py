@@ -1368,7 +1368,10 @@ class Command(Parser):
 		:returns:    A generator processing Vivado output log lines.
 		"""
 		if not (isinstance(line, VivadoTclCommand) and line._tclCommand == self._TCL_COMMAND):
-			raise ProcessorException()  # FIXME: add exception message
+			ex = ProcessorException(f"Expected 'Command: {self._TCL_COMMAND}' at line {line._lineNumber}.")
+			ex.add_note(f"Got '{line._message}'.")
+			ex.add_note(f"Raised by {self.__class__.__name__}._CommandStart().")
+			raise ex
 
 		nextLine = yield line
 		return nextLine
@@ -2513,7 +2516,10 @@ class SubSubPhase(BaseParser, VivadoMessagesMixin):
 
 	def _SubSubPhaseStart(self, line: VivadoLine) -> Generator[VivadoLine, VivadoLine, VivadoLine]:
 		if (match := self._START.match(line._message)) is None:
-			raise ProcessorException()
+			ex = ProcessorException(f"Expected '{self._START.pattern}' at line {line._lineNumber}.")
+			ex.add_note(f"Got '{line._message}'.")
+			ex.add_note(f"Raised by {self.__class__.__name__}._SubSubPhaseStart().")
+			raise ex
 
 		self._phaseIndex =       int(match["major"])
 		self._subPhaseIndex =    int(match["minor"])
@@ -2670,7 +2676,10 @@ class SubSubSubPhase(BaseParser, VivadoMessagesMixin):
 
 	def _SubSubSubPhaseStart(self, line: VivadoLine) -> Generator[VivadoLine, VivadoLine, VivadoLine]:
 		if (match := self._START.match(line._message)) is None:
-			raise ProcessorException()
+			ex = ProcessorException(f"Expected '{self._START.pattern}' at line {line._lineNumber}.")
+			ex.add_note(f"Got '{line._message}'.")
+			ex.add_note(f"Raised by {self.__class__.__name__}._SubSubSubPhaseStart().")
+			raise ex
 
 		self._phaseIndex =          int(match["major"])
 		self._subPhaseIndex =       int(match["minor"])
@@ -3281,16 +3290,27 @@ class Synth_Design(CommandWithSections):
 		from .SynthesizeDesign import RTLElaboration
 
 		if not (isinstance(line, VivadoTclCommand) and line._tclCommand == self._TCL_COMMAND):
-			raise ProcessorException()  # FIXME: add exception message
+			ex = ProcessorException(f"Expected 'Command: {self._TCL_COMMAND}' at line {line._lineNumber}.")
+			ex.add_note(f"Got '{line._message}'.")
+			ex.add_note(f"Raised by {self.__class__.__name__}.SectionDetector().")
+			raise ex
 
 		activeParsers: List[Section] =   [p(self) for p in self._PARSERS]
 		rtlElaboration: RTLElaboration = next(p for p in activeParsers if isinstance(p, RTLElaboration))
 
 		line = yield line
+		# Non-default options are reported before the command starts, e.g. 'INFO: [Vivado_Tcl 97-135] Option ...'.
+		while isinstance(line, VivadoMessage):
+			self._AddMessage(line)
+			line = yield line
+
 		if line == "Starting synth_design":
 			line._kind = LineKind.Verbose
 		else:
-			raise ProcessorException()  # FIXME: add exception message
+			ex = ProcessorException(f"Expected 'Starting synth_design' at line {line._lineNumber}.")
+			ex.add_note(f"Got '{line._message}'.")
+			ex.add_note(f"Raised by {self.__class__.__name__}.SectionDetector().")
+			raise ex
 
 		line = yield line
 		while True:

@@ -7,6 +7,20 @@ See :gh:`pyEDAA.OutputFilter Release Pages <edaa-org/pyEDAA.OutputFilter/release
 release.
 
 
+Version 0.17.1 (2026)
+*********************
+
+.. topic:: :gh:`v0.17.1 - unreleased <edaa-org/pyEDAA.OutputFilter/releases/v0.17.1>`
+
+   .. rubric:: Bug Fixes
+
+   * A ``synth_design`` log with non-default options, like ``-fsm_extraction one_hot``, failed with an empty
+     ``ProcessorException``: Vivado reports these options as ``INFO`` messages before ``Starting synth_design``. They
+     are messages of the command now (#136).
+   * The Vivado processors' exceptions name the expected line and its line number, and quote the line found, instead
+     of having no message.
+
+
 Version 0.17.0 (2026)
 *********************
 

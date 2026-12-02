@@ -31,13 +31,14 @@
 """Unit tests for Vivado log files reported in issues."""
 from datetime                   import datetime
 from pathlib                    import Path
+from tempfile                   import TemporaryDirectory
 
 from pyTooling.Testing          import Testcase
 from pyTooling.Versioning       import YearReleaseVersion
 from pyTooling.Warning          import WarningCollector
 
 from pyEDAA.OutputFilter.Xilinx import Document, Launch, Open_Checkpoint, Synth_Design, Opt_Design, Place_Design, \
-                                       Route_Design, PhyOpt_Design
+                                       Route_Design, PhyOpt_Design, ProcessorException
 
 if __name__ == "__main__": # pragma: no cover
 	print("ERROR: you called a testcase declaration file as an executable module.")
@@ -171,3 +172,52 @@ class Issue87(Testcase):
 		self.assertIn(Place_Design, impl1)
 		self.assertNotIn(PhyOpt_Design, impl1)
 		self.assertIn(Route_Design, impl1)
+
+
+class Issue136(Testcase):
+	"""Non-default options of 'synth_design' are reported between its command line and 'Starting synth_design'."""
+
+	_LOGFILE = Path("tests/data/Stopwatch/toplevel.vds")
+	_OPTIONS = (
+		"INFO: [Vivado_Tcl 97-135] Option shreg_min_size used for synth_design is: 5",
+		"INFO: [Vivado_Tcl 97-134] Option resource_sharing used for synth_design is: off",
+		"INFO: [Vivado_Tcl 97-131] Option fsm_extraction used for synth_design is: one_hot",
+		"INFO: [Vivado_Tcl 97-132] Option keep_equivalent_registers used for synth_design",
+		"INFO: [Vivado_Tcl 97-133] Option no_lc used for synth_design"
+	)
+
+	@classmethod
+	def _Rewrite(cls, directory: str, replacements: dict[str, list[str]]) -> Path:
+		"""Write a copy of the Stopwatch log file, each line given as a key replaced by the given lines."""
+		lines = []
+		for line in cls._LOGFILE.read_text().splitlines():
+			lines.extend(replacements.get(line, [line]))
+
+		logfile = Path(directory) / "toplevel.vds"
+		logfile.write_text("\n".join(lines) + "\n")
+		return logfile
+
+	def test_Options(self) -> None:
+		command = "Command: synth_design -top toplevel -part xc7a100tcsg324-1 -assert -incremental_mode off"
+		with TemporaryDirectory() as directory, WarningCollector():
+			processor = Document(self._Rewrite(directory, {command: [command, *self._OPTIONS]}))
+			processor.Parse()
+
+		self.assertEqual(69 + 5, len(processor.InfoMessages))
+		self.assertEqual(66 + 5, len(processor[Synth_Design].InfoMessages))
+
+	def test_NoStart(self) -> None:
+		"""The parser names what it expected and where."""
+		with TemporaryDirectory() as directory, WarningCollector():
+			processor = Document(self._Rewrite(directory, {"Starting synth_design": []}))
+			with self.assertRaises(ProcessorException) as exceptionCapture:
+				processor.Parse()
+
+		self.assertEqual("Expected 'Starting synth_design' at line 26.", str(exceptionCapture.exception))
+		self.assertListEqual(
+			[
+				"Got 'Attempting to get a license for feature 'Synthesis' and/or device 'xc7a100t''.",
+				"Raised by Synth_Design.SectionDetector()."
+			],
+			exceptionCapture.exception.__notes__
+		)
