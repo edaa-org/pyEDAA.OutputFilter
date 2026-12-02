@@ -19,7 +19,7 @@ Version 0.18.0 (2026)
 
    .. rubric:: Changes
 
-   * pyTooling 10.2 is required (#133).
+   * pyTooling 10.3 is required (#133, #138); the documentation uses sphinx_design 0.8.
    * ⚠️ ``ConfigurationError`` derives from ``OutputFilterException`` and pyTooling's
      :exc:`~pyTooling.Exceptions.ConfigurationError`: ``except OutputFilterException`` still catches it (#105).
 
