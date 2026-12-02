@@ -10,7 +10,7 @@ release.
 Version 0.18.0 (2026)
 *********************
 
-.. topic:: :gh:`v0.18.0 - unreleased <edaa-org/pyEDAA.OutputFilter/releases/v0.18.0>`
+.. topic:: :gh:`v0.18.0 - 03.12.2026 <edaa-org/pyEDAA.OutputFilter/releases/v0.18.0>`
 
    .. rubric:: Breaking Changes
 
