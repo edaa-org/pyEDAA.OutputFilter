@@ -3075,8 +3075,8 @@ class Synth_Design(CommandWithSections):
 	"""
 	from . import SynthesizeDesign as _SynthDesign
 
-	_TCL_COMMAND: ClassVar[str] = "synth_design"
-	_LATCH_CELLS: ClassVar[Pattern] = re_compile(r"LD(?:C|P|CP)?E?(?:_1)?")  #: Cell names of latch primitives.
+	_TCL_COMMAND: ClassVar[str]                       = "synth_design"
+	_LATCH_CELLS: ClassVar[Pattern]                   = re_compile(r"LD(?:C|P|CP)?E?(?:_1)?")  #: Cell names of latch primitives.
 	_PARSERS:     ClassVar[Tuple[Type[Section], ...]] = (
 		_SynthDesign.RTLElaboration,
 		_SynthDesign.HandlingCustomAttributes,
