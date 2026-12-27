@@ -1,2 +1,2 @@
-pyTooling[terminal] ~= 10.7
+pyTooling[terminal] ~= 10.10
 ruamel.yaml ~= 0.19.1
