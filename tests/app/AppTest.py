@@ -28,10 +28,11 @@
 # SPDX-License-Identifier: Apache-2.0                                                                                  #
 # ==================================================================================================================== #
 #
-from pathlib import Path
-from typing  import ClassVar
+from pathlib              import Path
+from typing               import ClassVar
 
-from pyTooling.Testing import ApplicationTestcase, stripANSIColorCodes
+from pyTooling.TerminalUI import TerminalApplication
+from pyTooling.Testing    import ApplicationTestcase, stripANSIColorCodes
 
 
 def escape(input: str) -> str:
@@ -61,7 +62,7 @@ class Commands(Testcase):
 		print("STDERR: " + "-" * 112)
 		print(completedProcess.stderr)
 
-		self.assertExitCode(completedProcess, 1)
+		self.assertExitCode(completedProcess, TerminalApplication.UNHANDLED_EXCEPTION_EXIT_CODE)
 		self.assertEqual("", completedProcess.stdout)
 
 	def test_HelpCommand(self) -> None:
