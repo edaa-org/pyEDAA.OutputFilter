@@ -14,9 +14,9 @@ Version 0.19.0 (2026)
 
    .. rubric:: Changes
 
-   * pyTooling 10.10 is required.
-   * An unknown command prints an error message naming the known commands. Up to pyTooling 10.8, printing the message
-     failed.
+   * pyTooling 10.11 is required.
+   * An unknown command prints an error message naming the known commands, and exits with code 2. Up to pyTooling 10.8,
+     printing the message failed.
 
    .. rubric:: Documentation
 
