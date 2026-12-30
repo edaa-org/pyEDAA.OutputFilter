@@ -62,7 +62,7 @@ class Commands(Testcase):
 		print("STDERR: " + "-" * 112)
 		print(completedProcess.stderr)
 
-		self.assertExitCode(completedProcess, TerminalApplication.UNHANDLED_EXCEPTION_EXIT_CODE)
+		self.assertExitCode(completedProcess, TerminalApplication.COMMAND_LINE_ERROR_EXIT_CODE)
 		self.assertEqual("", completedProcess.stdout)
 
 	def test_HelpCommand(self) -> None:
