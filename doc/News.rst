@@ -20,7 +20,7 @@ Version 0.19.0 (2026)
 
    .. rubric:: Documentation
 
-   * The documentation is built with pyTooling.Sphinx 1.4 and its common style. The dependency tables read the license
+   * The documentation is built with pyTooling.Sphinx 1.6 and its common style. The dependency tables read the license
      overrides shared by every repository.
 
 
