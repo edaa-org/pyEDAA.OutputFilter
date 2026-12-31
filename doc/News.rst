@@ -7,6 +7,23 @@ See :gh:`pyEDAA.OutputFilter Release Pages <edaa-org/pyEDAA.OutputFilter/release
 release.
 
 
+Version 0.19.0 (2026)
+*********************
+
+.. topic:: :gh:`v0.19.0 - unreleased <edaa-org/pyEDAA.OutputFilter/releases/v0.19.0>`
+
+   .. rubric:: Changes
+
+   * pyTooling 10.11 is required.
+   * An unknown command prints an error message naming the known commands, and exits with code 2. Up to pyTooling 10.8,
+     printing the message failed.
+
+   .. rubric:: Documentation
+
+   * The documentation is built with pyTooling.Sphinx 1.6 and its common style. The dependency tables read the license
+     overrides shared by every repository.
+
+
 Version 0.18.0 (2026)
 *********************
 
